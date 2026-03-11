@@ -1,0 +1,893 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - Edit Profile</title>
+    
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="{% static 'Main/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/themify-icons.css' %}">
+    
+    <style>
+        /* Deep navy blue color scheme matching rgb(3, 2, 61) */
+        :root {
+            --primary: rgb(3, 2, 61);        /* Deep navy blue - main brand color */
+            --primary-light: rgb(30, 20, 100); /* Lighter navy for hover states */
+            --accent: #ff6a00;                  /* Orange accent for highlights */
+            --accent-light: #ff8c42;            /* Lighter orange for hover */
+            --text-light: #ecf0f1;              /* Light text on dark backgrounds */
+            --text-dark: rgb(3, 2, 61);         /* Dark text on light backgrounds */
+            --background: #f0f2f5;               /* Light background */
+            --white: #ffffff;                     /* Pure white */
+            --shadow: rgba(3, 2, 61, 0.15);      /* Shadow with navy tint */
+            --border: #d0d5e0;                    /* Border color */
+            --success: #27ae60;                    /* Success green */
+            --error: #e74c3c;                      /* Error red */
+            --warning: #ff6a00;                     /* Warning orange */
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .edit-profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .edit-profile-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edit-profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .edit-profile-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .edit-profile-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--white);
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(255,106,0,0.3);
+        }
+
+        .edit-profile-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .edit-profile-content {
+            padding: 40px;
+        }
+
+        .profile-form {
+            width: 100%;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table tr {
+            margin-bottom: 25px;
+            display: block;
+            position: relative;
+        }
+
+        .form-table td {
+            padding: 10px 0;
+            border: none;
+            display: block;
+        }
+
+        .form-table td:first-child {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 15px;
+            margin-bottom: 5px;
+            padding-bottom: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-table td:last-child {
+            padding-top: 0;
+        }
+
+        .form-table tr::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.2;
+        }
+
+        .form-table tr:last-child::after {
+            display: none;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 45px 15px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.1);
+        }
+
+        .form-input:hover {
+            border-color: var(--accent);
+            background: rgba(255, 106, 0, 0.02);
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .validation-indicator {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .valid {
+            color: var(--success);
+        }
+
+        .invalid {
+            color: var(--error);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(3, 2, 61, 0.3);
+        }
+
+        .btn-update::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-update:hover::before {
+            left: 100%;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 106, 0, 0.4);
+        }
+
+        .btn-update:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-update:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-update:disabled:hover::before {
+            left: -100%;
+        }
+
+        .form-icon {
+            display: inline-block;
+            margin-right: 10px;
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .required-field::after {
+            content: '*';
+            color: var(--accent);
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+        /* Tooltip styling */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+            text-align: center;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 8px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border-left: 3px solid var(--accent);
+        }
+
+        .tooltip:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--primary);
+            margin-bottom: -2px;
+        }
+
+        /* Focus effects */
+        .form-table tr:focus-within td:first-child {
+            color: var(--accent);
+        }
+
+        /* Profile footer */
+        .profile-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .profile-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 20px;
+            border-radius: 6px;
+            background: rgba(3, 2, 61, 0.02);
+            border: 1px solid var(--border);
+        }
+
+        .profile-footer a:hover {
+            color: var(--accent);
+            background: rgba(255, 106, 0, 0.05);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Loading state */
+        .btn-update.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-update.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Toast container */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 10000;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 15px 40px rgba(3, 2, 61, 0.3);
+            animation: slideInRight 0.5s ease-out;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-left: 4px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Auto-fill styling */
+        .form-input:-webkit-autofill,
+        .form-input:-webkit-autofill:hover,
+        .form-input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--text-dark);
+            -webkit-box-shadow: 0 0 0px 1000px var(--white) inset;
+            transition: background-color 5000s ease-in-out 0s;
+            border-color: var(--accent);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .edit-profile-content {
+                padding: 20px;
+            }
+
+            .edit-profile-header {
+                padding: 30px 20px;
+            }
+
+            .edit-profile-header h1 {
+                font-size: 28px;
+            }
+
+            .form-table td:first-child {
+                font-size: 14px;
+            }
+
+            .btn-update {
+                padding: 14px 30px;
+                font-size: 15px;
+            }
+
+            .profile-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Focus visible for accessibility */
+        .btn-update:focus-visible,
+        .form-input:focus-visible,
+        .profile-footer a:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Ripple effect */
+        .btn-update {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(6);
+                opacity: 0;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .edit-profile-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn-update,
+            .profile-footer,
+            .tooltip {
+                display: none;
+            }
+        }
+
+        /* Success message styling */
+        .success-message {
+            background: linear-gradient(135deg, var(--success) 0%, #2ecc71 100%);
+            color: var(--white);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid var(--white);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="edit-profile-container">
+        <div class="edit-profile-header">
+            <h1>Edit Profile</h1>
+            <p>Update your personal information</p>
+        </div>
+
+        <div class="edit-profile-content">
+            <form action="" method="post" enctype="multipart/form-data" class="profile-form" id="editProfileForm">
+                {% csrf_token %}
+                
+                <table class="form-table">
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-user"></span>
+                            Full Name <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter your full name">?</span>
+                        </td>
+                        <td>
+                            <div class="input-wrapper">
+                                <input type="text" name="txt_name" value="{{user.user_name}}" id="nameInput" 
+                                       class="form-input" placeholder="Enter your full name" required 
+                                       minlength="2" maxlength="50" pattern="[A-Za-z\s]+">
+                                <span class="validation-indicator" id="nameIndicator"></span>
+                            </div>
+                            <div class="char-count" id="nameCount">0/50</div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-email"></span>
+                            Email Address <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter a valid email address">?</span>
+                        </td>
+                        <td>
+                            <div class="input-wrapper">
+                                <input type="email" name="txt_email" value="{{user.user_email}}" id="emailInput" 
+                                       class="form-input" placeholder="Enter your email" required 
+                                       pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                                <span class="validation-indicator" id="emailIndicator"></span>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-mobile"></span>
+                            Contact Number <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter 10-digit mobile number">?</span>
+                        </td>
+                        <td>
+                            <div class="input-wrapper">
+                                <input type="tel" name="txt_contact" value="{{user.user_contact}}" id="contactInput" 
+                                       class="form-input" placeholder="Enter your contact number" required 
+                                       pattern="[0-9]{10}" maxlength="10">
+                                <span class="validation-indicator" id="contactIndicator"></span>
+                            </div>
+                            <div class="char-count" id="contactCount">0/10</div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-location-pin"></span>
+                            Address <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter your complete address">?</span>
+                        </td>
+                        <td>
+                            <div class="input-wrapper">
+                                <textarea name="txt_address" id="addressInput" class="form-input" 
+                                          placeholder="Enter your address" required 
+                                          rows="3" maxlength="200">{{user.user_address}}</textarea>
+                            </div>
+                            <div class="char-count" id="addressCount">0/200</div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td colspan="2">
+                            <button type="submit" class="btn-update" id="updateBtn">
+                                <i class="ti-save"></i> Update Profile
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+
+            <div class="profile-footer">
+                <a href="{% url 'User:ChangePassword' %}"><i class="ti-lock"></i> Change Password</a>
+                <a href="{% url 'User:MyProfile' %}"><i class="ti-eye"></i> View Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real-time validation and character count
+        document.addEventListener('DOMContentLoaded', function() {
+            // Name field validation
+            const nameInput = document.getElementById('nameInput');
+            const nameIndicator = document.getElementById('nameIndicator');
+            const nameCount = document.getElementById('nameCount');
+            
+            if (nameInput) {
+                // Set initial count
+                nameCount.textContent = `${nameInput.value.length}/50`;
+                
+                nameInput.addEventListener('input', function() {
+                    const value = this.value;
+                    const isValid = /^[A-Za-z\s]+$/.test(value) && value.length >= 2;
+                    
+                    nameCount.textContent = `${value.length}/50`;
+                    
+                    if (value.length === 0) {
+                        nameIndicator.innerHTML = '';
+                        this.style.borderColor = '';
+                    } else if (isValid) {
+                        nameIndicator.innerHTML = '✓';
+                        nameIndicator.className = 'validation-indicator valid';
+                        this.style.borderColor = 'var(--success)';
+                    } else {
+                        nameIndicator.innerHTML = '✗';
+                        nameIndicator.className = 'validation-indicator invalid';
+                        this.style.borderColor = 'var(--error)';
+                    }
+                });
+            }
+
+            // Email validation
+            const emailInput = document.getElementById('emailInput');
+            const emailIndicator = document.getElementById('emailIndicator');
+            
+            if (emailInput) {
+                emailInput.addEventListener('input', function() {
+                    const value = this.value;
+                    const isValid = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(value);
+                    
+                    if (value.length === 0) {
+                        emailIndicator.innerHTML = '';
+                        this.style.borderColor = '';
+                    } else if (isValid) {
+                        emailIndicator.innerHTML = '✓';
+                        emailIndicator.className = 'validation-indicator valid';
+                        this.style.borderColor = 'var(--success)';
+                    } else {
+                        emailIndicator.innerHTML = '✗';
+                        emailIndicator.className = 'validation-indicator invalid';
+                        this.style.borderColor = 'var(--error)';
+                    }
+                });
+            }
+
+            // Contact validation
+            const contactInput = document.getElementById('contactInput');
+            const contactIndicator = document.getElementById('contactIndicator');
+            const contactCount = document.getElementById('contactCount');
+            
+            if (contactInput) {
+                // Set initial count
+                contactCount.textContent = `${contactInput.value.length}/10`;
+                
+                contactInput.addEventListener('input', function() {
+                    let value = this.value.replace(/\D/g, '');
+                    this.value = value;
+                    
+                    contactCount.textContent = `${value.length}/10`;
+                    
+                    const isValid = value.length === 10;
+                    
+                    if (value.length === 0) {
+                        contactIndicator.innerHTML = '';
+                        this.style.borderColor = '';
+                    } else if (isValid) {
+                        contactIndicator.innerHTML = '✓';
+                        contactIndicator.className = 'validation-indicator valid';
+                        this.style.borderColor = 'var(--success)';
+                    } else {
+                        contactIndicator.innerHTML = '✗';
+                        contactIndicator.className = 'validation-indicator invalid';
+                        this.style.borderColor = 'var(--error)';
+                    }
+                });
+            }
+
+            // Address character count
+            const addressInput = document.getElementById('addressInput');
+            const addressCount = document.getElementById('addressCount');
+            
+            if (addressInput) {
+                // Set initial count
+                addressCount.textContent = `${addressInput.value.length}/200`;
+                
+                addressInput.addEventListener('input', function() {
+                    addressCount.textContent = `${this.value.length}/200`;
+                });
+            }
+
+            // Form submit animation
+            const form = document.getElementById('editProfileForm');
+            const updateBtn = document.getElementById('updateBtn');
+            
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    updateBtn.classList.add('loading');
+                    updateBtn.disabled = true;
+                    
+                    // Add ripple effect
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+                    updateBtn.appendChild(ripple);
+                    
+                    const rect = updateBtn.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    ripple.style.left = `${x}px`;
+                    ripple.style.top = `${y}px`;
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            }
+        });
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+
+        const addressTextarea = document.getElementById('addressInput');
+        if (addressTextarea) {
+            addressTextarea.addEventListener('input', function() {
+                autoResize(this);
+            });
+            autoResize(addressTextarea);
+        }
+
+        // Add ripple effect to footer links
+        document.querySelectorAll('.profile-footer a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+    </script>
+
+    {% if msg %}
+    <script>
+        (function() {
+            // Create toast container if it doesn't exist
+            let toastContainer = document.querySelector('.toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.className = 'toast-container';
+                document.body.appendChild(toastContainer);
+            }
+
+            // Determine toast type based on message
+            const msg = "{{msg}}".toLowerCase();
+            let toastClass = 'toast';
+            
+            if (msg.includes('error') || msg.includes('wrong') || msg.includes('failed')) {
+                toastClass += ' error';
+            } else if (msg.includes('success') || msg.includes('updated') || msg.includes('saved')) {
+                toastClass += ' success';
+            }
+
+            // Create toast
+            const toast = document.createElement('div');
+            toast.className = toastClass;
+            
+            // Add appropriate icon
+            let icon = '✅';
+            if (toastClass.includes('error')) {
+                icon = '❌';
+            }
+            
+            toast.innerHTML = `${icon} {{msg}}`;
+            toastContainer.appendChild(toast);
+
+            // Remove toast after 3 seconds
+            setTimeout(function() {
+                toast.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(function() {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+
+            // Redirect after showing message
+            setTimeout(function() {
+                window.location = "{% url 'User:Editprofile' %}";
+            }, 3500);
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>
+{% endblock content %}

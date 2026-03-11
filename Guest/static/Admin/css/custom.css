@@ -1,0 +1,35 @@
+/*------------------------------------------------------------------
+    File Name: custom.css
+-------------------------------------------------------------------*/
+
+/** ADD YOUR AWESOME CODES HERE **/
+
+/* Fix sidebar width */
+#sidebar {
+    width: 250px;
+    min-width: 250px;
+}
+
+/* Fix content alignment */
+#content {
+    width: calc(100% - 250px);
+    margin-left: 250px;
+    padding: 20px;
+}
+
+/* Remove extra body spacing */
+body {
+    margin: 0;
+    padding: 0;
+}
+
+/* Ensure container fills screen */
+.full_container {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Prevent extra gap */
+.inner_container {
+    display: flex;
+}

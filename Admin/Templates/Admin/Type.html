@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Type manager · simple UI</title>
+    <!-- simple & clean style for better presentation -->
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f4f7fb;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -8px rgba(0,10,30,0.15);
+            padding: 2rem 1.5rem 2rem 1.5rem;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 1.8rem;
+            letter-spacing: -0.02em;
+            color: #0b2b40;
+            border-left: 6px solid #2b6f9b;
+            padding-left: 1rem;
+        }
+        .card-form {
+            background: #f9fcff;
+            border-radius: 20px;
+            padding: 1.5rem 1rem;
+            border: 1px solid #dde7f0;
+            margin-bottom: 2rem;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+        }
+        th, td {
+            padding: 0.9rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        thead {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #1e445a;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 60px;
+            font-size: 1rem;
+            transition: 0.15s;
+            background: white;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2f7da1;
+            box-shadow: 0 0 0 3px rgba(47,125,161,0.2);
+        }
+        .submit-btn {
+            background: #1f5f7e;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.7rem 2.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,50,70,0.15);
+            letter-spacing: 0.3px;
+        }
+        .submit-btn:hover {
+            background: #124c68;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 14px rgba(20,80,110,0.2);
+        }
+        .action-links a {
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            margin-right: 0.4rem;
+            display: inline-block;
+            transition: 0.1s;
+            background: #f0f4fa;
+            color: #1d526e;
+            border: 1px solid transparent;
+        }
+        .action-links a:hover {
+            background: #d9e6f2;
+            border-color: #b6cdde;
+        }
+        .action-links a.delete-link {
+            color: #ac3b3b;
+            background: #ffeaea;
+        }
+        .action-links a.delete-link:hover {
+            background: #fbcaca;
+        }
+        .slno {
+            font-weight: 500;
+            color: #26648b;
+            width: 20px;
+        }
+        .type-name {
+            font-weight: 500;
+            color: #143242;
+        }
+        .empty-row td {
+            text-align: center;
+            color: #809aab;
+            font-style: italic;
+            padding: 2rem;
+        }
+        hr {
+            border: none;
+            border-top: 2px dotted #b9d0e1;
+            margin: 1.8rem 0 1.2rem 0;
+        }
+        .footer-note {
+            font-size: 0.8rem;
+            color: #809fb2;
+            text-align: right;
+            margin-top: 1rem;
+        }
+        .homepagelink
+        {
+            padding: 10px 16px;
+            background-color: #0b2b40;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-right: 1200px;
+        }
+    </style>
+</head>
+<body>
+                 <a class="homepagelink" href="{% url 'Admin:Homepage' %}">Homepage</a>
+
+<div class="container">
+    <h2>📋 Type manager</h2>
+
+    <!-- main form: add or edit type -->
+    <div class="card-form">
+        <form action="" method="post">
+            {% csrf_token %}
+            <!-- using a responsive table-free layout inside form, but keep your table style if you like. 
+                 I'll use a flex alternative for better appearance, but I'll also keep the original table structure 
+
+                 with small design touches to match the overall look -->
+            <table style="border: none; background: transparent; box-shadow: none; width: 100%;">
+                <tr style="border: none;">
+                    <td style="border: none; padding: 0.3rem 1rem 0.3rem 0; width: 120px; font-weight: 500; color: #18455b;">Type name</td>
+                    <td style="border: none; padding: 0.3rem 0;">
+                        <input type="text" name="txt_type" value="{{ editdata.type_name }}" placeholder="e.g. Category, genre ...">
+                    </td>
+                </tr>
+                <tr style="border: none;">
+                    <td style="border: none; padding: 1rem 0 0.2rem 0;" colspan="2" align="center">
+                        <input type="submit" value="✚ SAVE / UPDATE" class="submit-btn">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+
+    <!-- type list table with actions -->
+    <table>
+        <thead>
+            <tr>
+                <td style="width: 70px;"><strong>#</strong></td>
+                <td><strong>Type name</strong></td>
+                <td style="min-width: 130px;"><strong>Actions</strong></td>
+            </tr>
+        </thead>
+        <tbody>
+            {% if typedata %}
+                {% for i in typedata %}
+                <tr>
+                    <td class="slno">{{ forloop.counter }}</td>
+                    <td class="type-name">{{ i.type_name }}</td>
+                    <td class="action-links">
+                        <a href="{% url 'Admin:deletetype' i.id %}" class="delete-link" onclick="return confirm('Delete this type?')">🗑 Delete</a>
+                        <a href="{% url 'Admin:edittype' i.id %}">✎ Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr class="empty-row">
+                    <td colspan="3">✨ No types yet. Add one using the form above.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    
+    <!-- subtle hr just for visual separation (not necessary) -->
+    <hr>
+    <div class="footer-note">manage your taxonomy · django backend ready</div>
+</div>
+
+<!-- message popup (javascript) – exactly as you had, but improves style consistency -->
+{% if msg %}
+<script>
+    (function() {
+        alert("{{ msg|escapejs }}");
+        window.location = "{% url 'Admin:Type' %}";
+    })();
+</script>
+{% endif %}
+
+<!-- optional: additional confirmation for delete via inline JS, but we keep the onclick above. 
+     However you can leave as is — the confirm dialog is handled via onclick on delete link. 
+     Note: if the link does not have onclick, it will just follow url. But we added inline confirm 
+     for better UX. This does not conflict with your backend msg. -->
+</body>
+</html>

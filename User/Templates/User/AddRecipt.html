@@ -1,0 +1,866 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+    
+    <style>
+        /* Deep navy blue color scheme matching rgb(3, 2, 61) */
+        :root {
+            --primary: rgb(3, 2, 61);        /* Deep navy blue - main brand color */
+            --primary-light: rgb(30, 20, 100); /* Lighter navy for hover states */
+            --accent: #ff6a00;                  /* Orange accent for highlights */
+            --accent-light: #ff8c42;            /* Lighter orange for hover */
+            --text-light: #ecf0f1;              /* Light text on dark backgrounds */
+            --text-dark: rgb(3, 2, 61);         /* Dark text on light backgrounds */
+            --background: #f0f2f5;               /* Light background */
+            --white: #ffffff;                     /* Pure white */
+            --shadow: rgba(3, 2, 61, 0.15);      /* Shadow with navy tint */
+            --border: #d0d5e0;                    /* Border color */
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .receipt-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .receipt-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 45px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .receipt-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .receipt-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .receipt-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--white);
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(255,106,0,0.3);
+        }
+
+        .receipt-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-content {
+            padding: 50px 40px;
+        }
+
+        .receipt-form {
+            width: 100%;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table tr {
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        .form-table td {
+            padding: 10px 0;
+            border: none;
+            display: block;
+        }
+
+        .form-table td:first-child {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 16px;
+            margin-bottom: 8px;
+            padding-bottom: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-table td:last-child {
+            padding-top: 0;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-dark);
+            height: 55px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.1);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 15px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .form-file {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            height: 55px;
+        }
+
+        .form-file::-webkit-file-upload-button {
+            visibility: hidden;
+            display: none;
+        }
+
+        .form-file::before {
+            content: 'Choose File';
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 10px 25px;
+            border-radius: 6px;
+            margin-right: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-file:hover::before {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(3, 2, 61, 0.3);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(3, 2, 61, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .form-icon {
+            display: inline-block;
+            margin-right: 10px;
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .view-link {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .view-receipt {
+            display: inline-block;
+            padding: 12px 35px;
+            background: transparent;
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 14px;
+            border: 2px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .view-receipt::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .view-receipt:hover {
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .view-receipt:hover::before {
+            left: 0;
+        }
+
+        .required-field::after {
+            content: '*';
+            color: var(--accent);
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+        /* Date input styling */
+        input[type="date"] {
+            color: var(--text-dark);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 5px;
+            filter: invert(0.5) sepia(1) saturate(5) hue-rotate(0deg);
+        }
+
+        /* Form validation styles */
+        .form-input:invalid,
+        .form-select:invalid {
+            border-color: var(--accent);
+        }
+
+        .form-input:invalid:focus,
+        .form-select:invalid:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1);
+        }
+
+        /* Loading state */
+        .btn-submit.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Tooltip styling */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+            text-align: center;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 8px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border-left: 3px solid var(--accent);
+        }
+
+        .tooltip:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--primary);
+            margin-bottom: -2px;
+        }
+
+        /* Focus effects */
+        .form-table tr:focus-within td:first-child {
+            color: var(--accent);
+        }
+
+        /* Success message */
+        .success-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(3, 2, 61, 0.3);
+            z-index: 9999;
+            animation: slideInRight 0.5s ease-out;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-left: 4px solid var(--accent);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .receipt-content {
+                padding: 30px 20px;
+            }
+
+            .receipt-header {
+                padding: 35px 20px;
+            }
+
+            .receipt-header h1 {
+                font-size: 28px;
+            }
+
+            .form-table td:first-child {
+                font-size: 14px;
+            }
+
+            .btn-submit {
+                padding: 14px 30px;
+                font-size: 14px;
+            }
+
+            .view-receipt {
+                padding: 10px 25px;
+                font-size: 13px;
+            }
+        }
+
+        /* Hover effects for inputs */
+        .form-input:hover, .form-select:hover {
+            border-color: var(--accent);
+            background: rgba(255, 106, 0, 0.02);
+        }
+
+        /* Placeholder styling */
+        .form-input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        /* Selected option styling */
+        .form-select option {
+            padding: 10px;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-select option:hover {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        /* File name display */
+        .file-name {
+            display: inline-block;
+            margin-left: 10px;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 500;
+            background: rgba(255, 106, 0, 0.1);
+            padding: 3px 10px;
+            border-radius: 15px;
+        }
+
+        /* Additional decorative elements */
+        .form-table tr {
+            position: relative;
+        }
+
+        .form-table tr::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.2;
+        }
+
+        .form-table tr:last-child::after {
+            display: none;
+        }
+
+        /* Focus visible for accessibility */
+        .btn-submit:focus-visible,
+        .view-receipt:focus-visible,
+        .form-input:focus-visible,
+        .form-select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Print styles */
+        @media print {
+            .receipt-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn-submit,
+            .view-link,
+            .tooltip {
+                display: none;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Input group styling */
+        .input-group {
+            position: relative;
+        }
+
+        /* Success state for inputs */
+        .form-input.valid,
+        .form-select.valid {
+            border-color: #27ae60;
+            background: rgba(39, 174, 96, 0.02);
+        }
+
+        /* Error state for inputs */
+        .form-input.error,
+        .form-select.error {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.02);
+        }
+
+        /* Loading skeleton animation */
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        .loading-skeleton {
+            animation: shimmer 2s infinite;
+            background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+            background-size: 1000px 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="receipt-header">
+            <h1>Add New Receipt</h1>
+            <p>Upload and manage your receipts securely</p>
+        </div>
+
+        <div class="receipt-content">
+            <form action="" method="post" enctype="multipart/form-data" class="receipt-form">
+                {% csrf_token %}
+                
+                <table class="form-table">
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-file"></span>
+                            Description <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter receipt description">?</span>
+                        </td>
+                        <td>
+                            <input type="text" name="txt_description" class="form-input" 
+                                   placeholder="Enter receipt description" required>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-calendar"></span>
+                            Get Date <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Select receipt date">?</span>
+                        </td>
+                        <td>
+                            <input type="date" name="txt_getdate" class="form-input" 
+                                   max="{{ current_date|date:'Y-m-d' }}" required>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-files"></span>
+                            File <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Upload receipt file (image/PDF)">?</span>
+                        </td>
+                        <td>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="txt_file" class="form-file" 
+                                       accept="image/*,.pdf" required>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-tag"></span>
+                            Type <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Select receipt type">?</span>
+                        </td>
+                        <td>
+                            <select name="sel_type" class="form-select" required>
+                                <option value="" disabled selected>Select Type</option>
+                                {% for i in typedata %}
+                                <option value="{{i.id}}">{{i.type_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td colspan="2">
+                            <button type="submit" class="btn-submit" onclick="this.classList.add('loading')">
+                                <i class="ti-plus"></i> SUBMIT RECEIPT
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+
+            <div class="view-link">
+                <a href="{% url 'User:MyRecipt' %}" class="view-receipt">
+                    <i class="ti-eye"></i> View My Receipts
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if msg %}
+    <script>
+        (function() {
+            const existingToasts = document.querySelectorAll('.success-toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = 'success-toast';
+            toast.innerHTML = '<i class="ti-check"></i> {{msg}}';
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(function() {
+                    if (toast.parentNode) {
+                        document.body.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+
+            setTimeout(function() {
+                window.location = "{% url 'User:AddRecipt' %}";
+            }, 3500);
+        })();
+    </script>
+    {% endif %}
+
+    <script>
+        // File input enhancement - show selected filename
+        document.querySelectorAll('.form-file').forEach(input => {
+            input.addEventListener('change', function() {
+                const fileName = this.files[0]?.name;
+                if (fileName) {
+                    // Create or update filename display
+                    let fileNameDisplay = this.parentNode.querySelector('.file-name');
+                    if (!fileNameDisplay) {
+                        fileNameDisplay = document.createElement('span');
+                        fileNameDisplay.className = 'file-name';
+                        this.parentNode.appendChild(fileNameDisplay);
+                    }
+                    fileNameDisplay.textContent = 'Selected: ' + fileName;
+                    
+                    // Add success styling
+                    this.style.borderColor = '#27ae60';
+                    this.classList.add('valid');
+                    this.classList.remove('error');
+                } else {
+                    this.style.borderColor = '#e0e0e0';
+                    this.classList.remove('valid');
+                }
+            });
+        });
+
+        // Date validation
+        document.querySelector('input[type="date"]').addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (selectedDate > today) {
+                alert('Warning: Selected date is in the future!');
+                this.style.borderColor = '#e67e22';
+                this.classList.add('error');
+                this.classList.remove('valid');
+            } else {
+                this.style.borderColor = '#27ae60';
+                this.classList.add('valid');
+                this.classList.remove('error');
+            }
+        });
+
+        // Remove loading class from submit button if page loads with it
+        window.addEventListener('load', function() {
+            const submitBtn = document.querySelector('.btn-submit');
+            if (submitBtn) {
+                submitBtn.classList.remove('loading');
+            }
+        });
+
+        // Form submission validation
+        document.querySelector('.receipt-form').addEventListener('submit', function(e) {
+            const dateInput = document.querySelector('input[type="date"]');
+            if (dateInput.value) {
+                const selectedDate = new Date(dateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (selectedDate > today) {
+                    if (!confirm('Selected date is in the future. Do you want to continue?')) {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            }
+            return true;
+        });
+
+        // Add current date as max for date input
+        const today = new Date().toISOString().split('T')[0];
+        const dateInput = document.querySelector('input[type="date"]');
+        if (dateInput) {
+            dateInput.setAttribute('max', today);
+        }
+
+        // Smooth scroll to top on view link click
+        document.querySelector('.view-receipt').addEventListener('click', function(e) {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Add ripple effect to buttons
+        document.querySelectorAll('.btn-submit, .view-receipt').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                
+                const x = e.clientX - e.target.offsetLeft;
+                const y = e.clientY - e.target.offsetTop;
+                
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple effect styles dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .btn-submit, .view-receipt {
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.5);
+                transform: scale(0);
+                animation: ripple-animation 0.6s ease-out;
+                pointer-events: none;
+            }
+            
+            @keyframes ripple-animation {
+                to {
+                    transform: scale(6);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
+{% endblock content %}

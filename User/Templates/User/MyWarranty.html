@@ -1,0 +1,891 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - My Warranties</title>
+
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="{% static 'Main/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/themify-icons.css' %}">
+
+    <style>
+        /* Deep navy blue color scheme matching rgb(3, 2, 61) */
+        :root {
+            --primary: rgb(3, 2, 61);
+            /* Deep navy blue - main brand color */
+            --primary-light: rgb(30, 20, 100);
+            /* Lighter navy for hover states */
+            --accent: #ff6a00;
+            /* Orange accent for highlights */
+            --accent-light: #ff8c42;
+            /* Lighter orange for hover */
+            --text-light: #ecf0f1;
+            /* Light text on dark backgrounds */
+            --text-dark: rgb(3, 2, 61);
+            /* Dark text on light backgrounds */
+            --background: #f0f2f5;
+            /* Light background */
+            --white: #ffffff;
+            /* Pure white */
+            --shadow: rgba(3, 2, 61, 0.15);
+            /* Shadow with navy tint */
+            --border: #d0d5e0;
+            /* Border color */
+            --success: #27ae60;
+            /* Success green */
+            --error: #e74c3c;
+            /* Error red */
+            --warning: #ff6a00;
+            /* Warning orange */
+            --info: #3498db;
+            /* Info blue */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .warranty-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .warranty-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warranty-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 106, 0, 0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .warranty-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .warranty-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--white);
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(255, 106, 0, 0.3);
+        }
+
+        .warranty-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-section {
+            padding: 30px;
+            background: rgba(3, 2, 61, 0.02);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .filter-table td {
+            padding: 10px;
+        }
+
+        .filter-table td:first-child {
+            font-weight: 600;
+            color: var(--text-dark);
+            width: 100px;
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1);
+        }
+
+        .filter-select:hover {
+            border-color: var(--accent);
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1);
+        }
+
+        .filter-input:hover {
+            border-color: var(--accent);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 106, 0, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .search-btn:hover::before {
+            left: 100%;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 106, 0, 0.4);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .warranty-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        .warranty-table thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+        }
+
+        .warranty-table th {
+            padding: 15px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            color: var(--white);
+        }
+
+        .warranty-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+            font-size: 13px;
+            vertical-align: middle;
+            background: var(--white);
+        }
+
+        .warranty-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .warranty-table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(255, 106, 0, 0.02), transparent);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(3, 2, 61, 0.1);
+        }
+
+        .product-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .product-image:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-light);
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: inline-block;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, var(--error) 0%, #c0392b 100%);
+            color: var(--white);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: var(--white);
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 106, 0, 0.4);
+        }
+
+        .btn-view {
+            background: linear-gradient(135deg, var(--info) 0%, #2980b9 100%);
+            color: var(--white);
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .seller-info {
+            background: rgba(255, 106, 0, 0.1);
+            color: var(--accent);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid rgba(255, 106, 0, 0.2);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            box-shadow: 0 2px 5px rgba(3, 2, 61, 0.2);
+        }
+
+        .date-badge {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .status-expired {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--error);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(3, 2, 61, 0.1);
+            border-top: 5px solid var(--accent);
+            border-right: 5px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .filter-table td {
+                display: block;
+                width: 100%;
+                padding: 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 8px 12px;
+            }
+
+            .warranty-table {
+                font-size: 12px;
+            }
+
+            .warranty-table th {
+                font-size: 11px;
+                padding: 10px;
+            }
+
+            .warranty-table td {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .warranty-header {
+                padding: 30px 20px;
+            }
+
+            .warranty-header h1 {
+                font-size: 28px;
+            }
+
+            .filter-section {
+                padding: 20px;
+            }
+
+            .table-container {
+                padding: 20px;
+            }
+        }
+
+        /* Focus visible for accessibility */
+        .btn:focus-visible,
+        .filter-select:focus-visible,
+        .filter-input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Ripple effect */
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(6);
+                opacity: 0;
+            }
+        }
+
+        /* Animation for table rows */
+        @keyframes fadeInRow {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .warranty-table tbody tr {
+            animation: fadeInRow 0.5s ease-out forwards;
+            animation-delay: calc(var(--row-index) * 0.05s);
+            opacity: 0;
+        }
+
+        /* Product name styling */
+        .product-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Tooltip for images */
+        [data-tooltip] {
+            position: relative;
+            cursor: pointer;
+        }
+
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+
+        /* Print styles */
+        @media print {
+            .warranty-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .btn,
+            .filter-section,
+            .loading-overlay {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="warranty-container">
+        <div class="warranty-header">
+            <h1>My Warranties</h1>
+            <p>View and manage all your warranty details</p>
+        </div>
+
+        <div class="filter-section">
+            <table class="filter-table">
+                <tr>
+                    <td><i class="ti-tag" style="color: var(--accent); margin-right: 5px;"></i> Type</td>
+                    <td>
+                        <select name="sel_type" id="sel_type" class="filter-select">
+                            <option value="">All Types</option>
+                            {% for i in typedata %}
+                            <option value="{{i.id}}">{{i.type_name}}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><i class="ti-search" style="color: var(--accent); margin-right: 5px;"></i> Search</td>
+                    <td>
+                        <input type="text" class="filter-input" placeholder="Search by product, seller..."
+                            id="searchInput">
+                    </td>
+                    <td>
+                        <button class="search-btn" onclick="searchWarranty()">
+                            <i class="ti-search"></i> Search
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <table class="warranty-table" id="result">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Bill</th>
+                        <th>Details</th>
+                        <th>Purchase Date</th>
+                        <th>Valid Till</th>
+                        <th>Description</th>
+                        <th>Warranty File</th>
+                        <th>Seller Info</th>
+                        <th>Type</th>
+                        <th>Days Left</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in addwanranty %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{forloop.counter}}</span></td>
+                        <td><span class="product-name">{{i.addwanranty_product}}</span></td>
+                        <td>
+                            <div data-tooltip="Click to view bill">
+                                <a href="{{i.addwanranty_productbill.url}}" target="_blank">
+                                    <img src="{{i.addwanranty_productbill.url}}" class="product-image" alt="Bill">
+                                </a>
+                            </div>
+                        </td>
+                        <td>{{i.addwanranty_productdetails|truncatechars:20}}</td>
+                        <td><span class="date-badge">{{i.addwanranty_purchasedate}}</span></td>
+                        <td><span class="date-badge">{{i.addwanranty_todate}}</span></td>
+                        <td>{{i.addwanranty_description|truncatechars:20}}</td>
+                        <td>
+                            <div data-tooltip="Click to view warranty">
+                                <a href="{{i.addwanranty_file.url}}" target="_blank">
+                                    <img src="{{i.addwanranty_file.url}}" class="product-image" alt="Warranty File">
+                                </a>
+                            </div>
+                        </td>
+                        <td><span class="seller-info">{{i.addwanranty_sellerinfo|truncatechars:15}}</span></td>
+                        <td><span class="badge badge-primary">{{i.typeid.type_name}}</span></td>
+                        <td>
+                            {% if i.days_remaining > 0 %}
+                            {{ i.days_remaining }} days
+                            {% else %}
+                            Expired
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'User:warrantydelete' i.id %}" class="btn btn-delete"
+                                    onclick="return confirmDelete(this)">
+                                    <i class="ti-trash"></i> Delete
+                                </a>
+                                <a href="{% url 'User:ExtendWarranty' i.id %}" class="btn btn-edit">
+                                    <i class="ti-pencil"></i> Extend Warranty
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="12" class="no-data">
+                            <i class="ti-files"
+                                style="font-size: 48px; color: var(--border); margin-bottom: 15px; display: block;"></i>
+                            <p>No warranty records found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        // Set row indices for animation
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.warranty-table tbody tr').forEach((row, index) => {
+                row.style.setProperty('--row-index', index + 1);
+            });
+        });
+
+        // AJAX filter
+        $("#sel_type").change(function () {
+            showLoading();
+            var did = $(this).val();
+            var ur = "{% url 'User:ajaxmywarranty' %}"
+            $.ajax({
+                url: ur,
+                data: { did: did, },
+                success: function (data) {
+                    $("#result").html(data);
+                    // Reapply row indices after content update
+                    setTimeout(function () {
+                        document.querySelectorAll('.warranty-table tbody tr').forEach((row, index) => {
+                            row.style.setProperty('--row-index', index + 1);
+                        });
+                    }, 100);
+                    hideLoading();
+                },
+                error: function () {
+                    hideLoading();
+                    showToast('Error loading data', 'error');
+                }
+            });
+        });
+
+        // Search function
+        function searchWarranty() {
+            var searchText = $('#searchInput').val().toLowerCase();
+            showLoading();
+
+            // Simple client-side search
+            $('#result tbody tr').each(function () {
+                var rowText = $(this).text().toLowerCase();
+                if (rowText.indexOf(searchText) > -1 || searchText === '') {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            setTimeout(function () {
+                hideLoading();
+            }, 300);
+        }
+
+        // Confirm delete with custom dialog
+        function confirmDelete(element) {
+            if (confirm('⚠️ Are you sure you want to delete this warranty? This action cannot be undone.')) {
+                showLoading();
+                return true;
+            }
+            return false;
+        }
+
+        // Loading functions
+        function showLoading() {
+            $('#loadingOverlay').fadeIn(200);
+        }
+
+        function hideLoading() {
+            $('#loadingOverlay').fadeOut(200);
+        }
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            let icon = '✅';
+            if (type === 'error') icon = '❌';
+            if (type === 'warning') icon = '⚠️';
+
+            toast.innerHTML = `${icon} ${message}`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.className = 'toast-container';
+            container.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                z-index: 10000;
+            `;
+            document.body.appendChild(container);
+            return container;
+        }
+
+        // Add ripple effect to buttons
+        document.querySelectorAll('.btn, .search-btn').forEach(button => {
+            button.addEventListener('click', function (e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add current date for status calculation
+        var currentDate = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+
+</html>
+{% endblock content %}

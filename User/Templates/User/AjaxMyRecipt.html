@@ -1,0 +1,29 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+ <table border="1" align="center" id="result">
+        <tr>
+            <td>SL NO</td>
+            <td>Description</td>
+            <td>Date</td>
+            <td>Get Date</td>
+            <td>File</td>
+            <td>Type</td>
+            <td>Action</td>
+        </tr>
+        {% for i in data %}
+        <tr>
+             <td>{{ forloop.counter }}</td>
+             <td>{{ i.recipts_description }}</td> 
+             <td>{{i.recipts_date}}</td>
+             <td>{{i.recipts_getdate}}</td>
+             <td><a href="{{i.recipts_file.url}}"><img src="{{i.recipts_file.url}}" width="100" height="100" alt=""></a></td>
+             <td>{{i.typeid.type_name}}</td>
+             <td><a href="">Delete</a>
+                <a href="">Edit</a></td> 
+
+
+             </tr>
+             {% endfor %}
+             </table>
+             {% endblock content %}  

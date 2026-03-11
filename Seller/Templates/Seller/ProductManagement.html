@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - Stock Management (Refined)</title>
+    
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="/static/Main/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/Main/css/themify-icons.css">
+    
+    <style>
+        /* Deep navy blue color scheme */
+        :root {
+            --primary: rgb(3, 2, 61);
+            --primary-light: rgb(30, 20, 100);
+            --accent: #ff6a00;
+            --accent-light: #ff8c42;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --background: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 20px 40px rgba(3, 2, 61, 0.12);
+            --border: #e0e0e0;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #ff6a00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.06) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: flex-start; /* changed to flex-start to accommodate both cards */
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Animated background elements with navy/orange theme */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(255,106,0,0.03) 0%, rgba(3,2,61,0.03) 100%);
+            border-radius: 50%;
+            top: -150px;
+            right: -50px;
+            animation: float 12s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, rgba(3,2,61,0.03) 0%, rgba(255,106,0,0.03) 100%);
+            border-radius: 50%;
+            bottom: -200px;
+            left: -100px;
+            animation: float 15s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        /* Main container for the form card */
+        .stock-container {
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            z-index: 2;
+            animation: slideUp 0.5s ease-out;
+            flex: 1 1 450px;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stock-card {
+            background: var(--white);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(3, 2, 61, 0.08);
+            backdrop-filter: blur(2px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 50px rgba(3, 2, 61, 0.18);
+        }
+
+        .stock-header {
+            background: var(--primary);
+            padding: 40px 30px 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: var(--white);
+        }
+
+        .stock-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.15) 0%, transparent 70%);
+            animation: rotate 22s linear infinite;
+        }
+
+        .stock-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .stock-header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .stock-header h1 i {
+            color: var(--accent);
+            font-size: 32px;
+        }
+
+        .stock-header p {
+            opacity: 0.9;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .stock-body {
+            padding: 40px 35px;
+        }
+
+        .stock-form {
+            width: 100%;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table tr {
+            margin-bottom: 28px;
+            display: block;
+            position: relative;
+        }
+
+        .form-table td {
+            padding: 8px 0;
+            border: none;
+            display: block;
+        }
+
+        .form-table td:first-child {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .form-table td:first-child i {
+            font-size: 18px;
+        }
+
+        .form-table tr::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.25;
+        }
+
+        .form-table tr:last-child::after {
+            display: none;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            font-size: 18px;
+            z-index: 1;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            font-size: 15px;
+            transition: all 0.25s ease;
+            background: var(--white);
+            color: var(--text-dark);
+            height: 56px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.12), inset 0 1px 3px #fff;
+        }
+
+        .form-input:hover {
+            border-color: var(--accent-light);
+        }
+
+        .form-input::placeholder {
+            color: #aaa;
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        /* Remove arrows from number input */
+        .form-input[type="number"]::-webkit-inner-spin-button,
+        .form-input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .form-input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 18px 40px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(3, 2, 61, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            height: 60px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.25), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255,106,0,0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 15px rgba(3,2,61,0.3);
+        }
+
+        .btn-icon {
+            font-size: 20px;
+            color: var(--accent);
+        }
+
+        /* Loading state */
+        .btn-submit.loading {
+            position: relative;
+            color: transparent;
+            pointer-events: none;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Total amount preview */
+        .total-preview {
+            background: rgba(3, 2, 61, 0.02);
+            border-radius: 20px;
+            padding: 20px 25px;
+            margin: 20px 0 10px;
+            text-align: center;
+            border: 2px dashed var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .total-preview:hover {
+            border-color: var(--accent-light);
+            background: rgba(255,106,0,0.02);
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .total-value {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--primary);
+            transition: color 0.3s ease;
+            line-height: 1.2;
+        }
+
+        .total-value::before {
+            content: '₹';
+            margin-right: 6px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 6px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 11px;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border: 1.5px solid var(--accent);
+            border-radius: 50%;
+            background: rgba(255, 106, 0, 0.08);
+            font-weight: 600;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        /* Helper text */
+        .helper-text {
+            font-size: 11px;
+            color: #999;
+            margin-top: 6px;
+            display: block;
+            padding-left: 10px;
+        }
+
+        /* Focus effect */
+        .form-table tr:focus-within td:first-child {
+            color: var(--accent);
+            transform: translateX(5px);
+            transition: all 0.2s ease;
+        }
+
+        /* Toast container */
+        .toast-container {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 10000;
+        }
+
+        .toast-message {
+            padding: 14px 28px;
+            border-radius: 50px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 30px rgba(3,2,61,0.2);
+            animation: slideInRight 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--white);
+            border-left: 4px solid var(--accent);
+            backdrop-filter: blur(10px);
+        }
+
+        .toast-message.success {
+            background: var(--primary);
+        }
+
+        .toast-message.error {
+            background: var(--error);
+            border-left-color: var(--white);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%) scale(0.8); opacity: 0; }
+            to { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Table card (existing stock list) */
+        .stock-table-container {
+            background: var(--white);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            padding: 30px 25px;
+            max-width: 500px;
+            width: 100%;
+            flex: 1 1 400px;
+            border: 1px solid rgba(3, 2, 61, 0.08);
+            backdrop-filter: blur(2px);
+            animation: slideUp 0.6s ease-out;
+            transition: transform 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .stock-table-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 50px rgba(3,2,61,0.15);
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255,106,0,0.2);
+        }
+
+        .table-header i {
+            font-size: 28px;
+            color: var(--accent);
+        }
+
+        .table-header h3 {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .custom-table th {
+            text-align: left;
+            padding: 12px 15px;
+            background: rgba(3,2,61,0.03);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .custom-table td {
+            padding: 15px;
+            background: rgba(3,2,61,0.01);
+            border-bottom: 1px solid rgba(255,106,0,0.1);
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .custom-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .delete-link {
+            color: var(--error);
+            font-weight: 600;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: rgba(231, 76, 60, 0.08);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .delete-link:hover {
+            background: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+            border-color: rgba(231,76,60,0.3);
+            transform: scale(1.02);
+        }
+
+        .delete-link i {
+            font-size: 14px;
+        }
+
+        .stock-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        /* Ripple effect */
+        .btn-submit {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to { transform: scale(6); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stock-header { padding: 30px 20px; }
+            .stock-header h1 { font-size: 26px; }
+            .stock-body { padding: 30px 20px; }
+            .total-value { font-size: 30px; }
+            .btn-submit { font-size: 16px; height: 55px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast container for dynamic messages -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main Form Card -->
+    <div class="stock-container">
+        <div class="stock-card">
+            <div class="stock-header">
+                <h1>
+                    <i class="ti-package"></i>
+                    Stock Management
+                </h1>
+                <p>Add product quantity and amount</p>
+            </div>
+
+            <div class="stock-body">
+                <form action="" method="post" enctype="multipart/form-data" class="stock-form" id="stockForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <table class="form-table">
+                        <tr>
+                            <td>
+                                <i class="ti-layout-list-post"></i>
+                                Quantity
+                                <span class="tooltip" data-tooltip="Enter the quantity of products">?</span>
+                            </td>
+                            <td>
+                                <div class="input-wrapper">
+                                    <span class="input-icon ti-bar-chart"></span>
+                                    <input type="number" name="txt_quantity" id="quantityInput" 
+                                           class="form-input" placeholder="e.g., 50" 
+                                           required min="1" step="1" value="1">
+                                </div>
+                                <span class="helper-text">Minimum quantity: 1</span>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td>
+                                <i class="ti-money"></i>
+                                Amount (per unit)
+                                <span class="tooltip" data-tooltip="Enter the price per unit">?</span>
+                            </td>
+                            <td>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">₹</span>
+                                    <input type="number" name="txt_amount" id="amountInput" 
+                                           class="form-input" placeholder="e.g., 199.99" 
+                                           required min="0.01" step="0.01" value="0.00">
+                                </div>
+                                <span class="helper-text">Price per unit in rupees</span>
+                            </td>
+                        </tr>
+
+                        <!-- Total Preview (calculated in real-time) -->
+                        <tr>
+                            <td colspan="2">
+                                <div class="total-preview" id="totalPreview">
+                                    <div class="total-label">Total Stock Value</div>
+                                    <div class="total-value" id="totalValue">0.00</div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr>
+                            <td colspan="2">
+                                <button type="submit" class="btn-submit" id="submitBtn">
+                                    <i class="ti-check btn-icon"></i>
+                                    Submit Stock
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock List Card (existing table) -->
+    <div class="stock-table-container">
+        <div class="table-header">
+            <i class="ti-view-list-alt"></i>
+            <h3>Current Stock Entries</h3>
+        </div>
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>SL NO</th>
+                    <th>Stock Count</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in stock %}
+                <tr>
+                    <td><span class="stock-badge">{{forloop.counter}}</span></td>
+                    <td>{{i.ProductManagement_quantity}} units</td>
+                    <td>
+                        <a href="{% url 'Seller:delete' i.id pid %}" class="delete-link" onclick="return confirm('Delete this stock entry?');">
+                            <i class="ti-trash"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align: center; color: #999; padding: 30px;">No stock entries found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Message handling from Django -->
+    {% if msg %}
+    <script>
+        (function() {
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.className = 'toast-container';
+                document.body.appendChild(toastContainer);
+            }
+            const toast = document.createElement('div');
+            toast.className = 'toast-message success';
+            toast.innerHTML = '✅ {{ msg|escapejs }}';
+            toastContainer.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideOutRight 0.3s ease-out'; }, 3000);
+            setTimeout(() => { if(toast.parentNode) toast.remove(); }, 3300);
+            setTimeout(() => { window.location = "{% url 'Seller:Manage' pid %}"; }, 1500);
+        })();
+    </script>
+    {% endif %}
+    
+    {% if messages %}
+        {% for message in messages %}
+        <script>
+            (function() {
+                let toastContainer = document.getElementById('toastContainer');
+                if (!toastContainer) {
+                    toastContainer = document.createElement('div');
+                    toastContainer.className = 'toast-container';
+                    document.body.appendChild(toastContainer);
+                }
+                const toast = document.createElement('div');
+                toast.className = `toast-message ${message.tags === 'error' ? 'error' : 'success'}`;
+                toast.innerHTML = `${message.tags === 'error' ? '❌' : '✅'} {{ message|escapejs }}`;
+                toastContainer.appendChild(toast);
+                setTimeout(() => { toast.style.animation = 'slideOutRight 0.3s ease-out'; }, 3000);
+                setTimeout(() => { if(toast.parentNode) toast.remove(); }, 3300);
+            })();
+        </script>
+        {% endfor %}
+    {% endif %}
+
+    <script>
+        // Real-time total calculation and interactions
+        (function() {
+            const quantityInput = document.getElementById('quantityInput');
+            const amountInput = document.getElementById('amountInput');
+            const totalValue = document.getElementById('totalValue');
+            const totalPreview = document.getElementById('totalPreview');
+            const submitBtn = document.getElementById('submitBtn');
+            const form = document.getElementById('stockForm');
+            let formSubmitted = false;
+
+            function calculateTotal() {
+                const quantity = parseFloat(quantityInput.value) || 0;
+                const amount = parseFloat(amountInput.value) || 0;
+                const total = quantity * amount;
+                
+                totalValue.textContent = total.toFixed(2);
+                
+                // Visual feedback
+                if (total > 0) {
+                    totalValue.style.color = 'var(--success)';
+                } else {
+                    totalValue.style.color = 'var(--primary)';
+                }
+                
+                // Animate total preview gently
+                if (totalPreview) {
+                    totalPreview.style.transform = 'scale(1.01)';
+                    totalPreview.style.borderColor = 'var(--accent)';
+                    setTimeout(() => {
+                        totalPreview.style.transform = 'scale(1)';
+                    }, 150);
+                }
+            }
+
+            // Input event listeners
+            if (quantityInput) {
+                quantityInput.addEventListener('input', calculateTotal);
+                quantityInput.addEventListener('keydown', (e) => {
+                    if (e.key === '-' || e.key === 'e') e.preventDefault();
+                });
+            }
+
+            if (amountInput) {
+                amountInput.addEventListener('input', calculateTotal);
+                amountInput.addEventListener('keydown', (e) => {
+                    if (e.key === '-' || e.key === 'e') e.preventDefault();
+                });
+            }
+
+            // Format amount on blur
+            if (amountInput) {
+                amountInput.addEventListener('blur', function() {
+                    if (this.value) {
+                        let val = parseFloat(this.value);
+                        if (!isNaN(val)) this.value = val.toFixed(2);
+                        calculateTotal();
+                    }
+                });
+            }
+
+            // Initial calculation
+            calculateTotal();
+
+            // Form validation and submission animation
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (formSubmitted) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    const quantity = parseFloat(quantityInput.value) || 0;
+                    const amount = parseFloat(amountInput.value) || 0;
+                    
+                    if (quantity <= 0) {
+                        e.preventDefault();
+                        alert('Please enter a valid quantity (minimum 1)');
+                        quantityInput.focus();
+                        return;
+                    }
+                    if (amount <= 0) {
+                        e.preventDefault();
+                        alert('Please enter a valid amount (minimum 0.01)');
+                        amountInput.focus();
+                        return;
+                    }
+
+                    // Visual loading
+                    submitBtn.classList.add('loading');
+                    submitBtn.disabled = true;
+
+                    // Ripple effect
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple');
+                    submitBtn.appendChild(ripple);
+                    
+                    const rect = submitBtn.getBoundingClientRect();
+                    const x = e.clientX ? e.clientX - rect.left : rect.width/2;
+                    const y = e.clientY ? e.clientY - rect.top : rect.height/2;
+                    
+                    ripple.style.left = `${x}px`;
+                    ripple.style.top = `${y}px`;
+                    
+                    setTimeout(() => ripple.remove(), 600);
+
+                    formSubmitted = true; // prevent double submit
+                });
+            }
+
+            // Auto-focus quantity
+            if (quantityInput) quantityInput.focus();
+
+            // Keyboard shortcut Ctrl+Enter to submit
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    const btn = document.getElementById('submitBtn');
+                    if (btn && !btn.disabled && form) {
+                        form.requestSubmit();
+                    }
+                }
+            });
+
+            // Delete confirmation (already inline)
+        })();
+    </script>
+</body>
+</html>

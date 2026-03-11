@@ -1,0 +1,400 @@
+{% extends 'Admin/Header.html' %}
+{% load static %}
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+
+.cmpx-wrapper{
+font-family:"Inter",sans-serif;
+background:#f3f7fd;
+padding:30px;
+}
+
+/* HEADER */
+
+.cmpx-header{
+background:white;
+border-radius:28px;
+padding:25px 30px;
+display:flex;
+align-items:center;
+gap:20px;
+margin-bottom:25px;
+box-shadow:0 12px 30px rgba(0,0,0,0.05);
+}
+
+.cmpx-header-icon{
+width:55px;
+height:55px;
+border-radius:18px;
+background:#173e60;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:24px;
+}
+
+.cmpx-header-title{
+font-size:24px;
+font-weight:600;
+color:#0f2f4a;
+}
+
+.cmpx-header-sub{
+font-size:14px;
+color:#6c8aa5;
+}
+
+/* STATS */
+
+.cmpx-stats{
+display:flex;
+gap:15px;
+margin-bottom:25px;
+flex-wrap:wrap;
+}
+
+.cmpx-stat{
+background:white;
+padding:8px 18px;
+border-radius:40px;
+border:1px solid #e4edf7;
+display:flex;
+align-items:center;
+gap:10px;
+font-weight:500;
+color:#173e60;
+}
+
+.cmpx-stat i{
+color:#2a6bb0;
+}
+
+/* CARD */
+
+.cmpx-card{
+background:white;
+border-radius:30px;
+overflow:hidden;
+box-shadow:0 20px 40px rgba(0,0,0,0.08);
+}
+
+.cmpx-card-header{
+padding:20px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#f7fbff;
+border-bottom:1px solid #e7eff7;
+}
+
+.cmpx-card-title{
+font-size:18px;
+font-weight:600;
+display:flex;
+align-items:center;
+gap:10px;
+color:#0f2f4a;
+}
+
+.cmpx-badge{
+background:#e5f1ff;
+padding:5px 14px;
+border-radius:30px;
+font-size:12px;
+font-weight:600;
+color:#1b5d9b;
+}
+
+/* TABLE */
+
+.cmpx-table{
+width:100%;
+border-collapse:collapse;
+}
+
+.cmpx-table th{
+text-align:left;
+padding:12px 20px;
+font-size:12px;
+text-transform:uppercase;
+color:#6c8aa5;
+border-bottom:1px solid #e7eff7;
+}
+
+.cmpx-table td{
+padding:15px 20px;
+border-bottom:1px solid #eef4fa;
+font-size:14px;
+vertical-align:top;
+}
+
+/* TITLE */
+
+.cmpx-title{
+font-weight:600;
+margin-bottom:5px;
+color:#103c5e;
+}
+
+.cmpx-content{
+background:#f6faff;
+padding:8px 12px;
+border-radius:14px;
+border-left:3px solid #2a6bb0;
+max-width:280px;
+font-size:13px;
+}
+
+/* DATE */
+
+.cmpx-date{
+background:#eaf1fa;
+padding:5px 12px;
+border-radius:30px;
+font-size:13px;
+display:inline-flex;
+align-items:center;
+gap:6px;
+}
+
+/* USER */
+
+.cmpx-user{
+background:#ddeeff;
+padding:5px 12px;
+border-radius:30px;
+display:inline-flex;
+align-items:center;
+gap:6px;
+font-size:13px;
+}
+
+/* STATUS */
+
+.cmpx-pending{
+background:#fff0dd;
+color:#ad5f1a;
+padding:6px 14px;
+border-radius:30px;
+font-size:12px;
+font-weight:600;
+}
+
+.cmpx-reply{
+background:#e2f0e2;
+color:#1d6b2b;
+padding:6px 14px;
+border-radius:30px;
+font-size:12px;
+max-width:200px;
+}
+
+/* BUTTON */
+
+.cmpx-btn{
+background:#173e60;
+color:white;
+padding:8px 18px;
+border-radius:30px;
+text-decoration:none;
+font-size:13px;
+display:inline-flex;
+align-items:center;
+gap:6px;
+}
+
+.cmpx-btn:hover{
+background:#0e2f48;
+}
+
+/* EMPTY */
+
+.cmpx-empty{
+text-align:center;
+padding:40px;
+color:#8aa1b6;
+}
+
+/* TOAST */
+
+.cmpx-toast{
+position:fixed;
+top:25px;
+right:25px;
+background:#173e60;
+color:white;
+padding:12px 25px;
+border-radius:40px;
+display:flex;
+align-items:center;
+gap:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+z-index:9999;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.cmpx-table{
+display:block;
+overflow-x:auto;
+}
+
+}
+
+</style>
+
+<div class="cmpx-wrapper">
+
+<div class="cmpx-header">
+
+<div class="cmpx-header-icon">
+<i class="fas fa-comment-dots"></i>
+</div>
+
+<div>
+<div class="cmpx-header-title">Complaint Management</div>
+<div class="cmpx-header-sub">Review and respond to user complaints</div>
+</div>
+
+</div>
+
+<div class="cmpx-stats">
+
+<div class="cmpx-stat">
+<i class="fas fa-envelope-open-text"></i>
+Total Complaints: {{ complaintdata|length }}
+</div>
+
+<div class="cmpx-stat">
+<i class="fas fa-hourglass-half"></i>
+Pending: {{ complaintdata|length }}
+</div>
+
+</div>
+
+<div class="cmpx-card">
+
+<div class="cmpx-card-header">
+
+<div class="cmpx-card-title">
+<i class="fas fa-list"></i>
+User Complaints
+</div>
+
+<div class="cmpx-badge">
+{{ complaintdata|length }} open
+</div>
+
+</div>
+
+<table class="cmpx-table">
+
+<thead>
+<tr>
+<th>#</th>
+<th>Title & Content</th>
+<th>Date</th>
+<th>User</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for i in complaintdata %}
+
+<tr>
+
+<td>{{ forloop.counter }}</td>
+
+<td>
+<div class="cmpx-title">{{ i.complaint_title }}</div>
+<div class="cmpx-content">{{ i.complaint_content }}</div>
+</td>
+
+<td>
+<div class="cmpx-date">
+<i class="far fa-calendar-alt"></i>
+{{ i.complaint_date }}
+</div>
+</td>
+
+<td>
+<div class="cmpx-user">
+<i class="fas fa-user-circle"></i>
+{{ i.user.user_name }}
+</div>
+</td>
+
+<td>
+
+{% if i.complaint_status == 0 %}
+
+<span class="cmpx-pending">Pending</span>
+
+{% else %}
+
+<div class="cmpx-reply">{{ i.complaint_replay }}</div>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<a href="{% url 'Admin:Reply' i.id %}" class="cmpx-btn">
+<i class="fas fa-reply"></i>
+Reply
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="6">
+<div class="cmpx-empty">
+No complaints found
+</div>
+</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% if msg %}
+
+<div class="cmpx-toast">
+<i class="fas fa-bell"></i>
+{{ msg }}
+</div>
+
+<script>
+
+setTimeout(()=>{
+document.querySelector(".cmpx-toast").remove();
+window.location="{% url 'Admin:ViewComplaint' %}";
+},2000)
+
+</script>
+
+{% endif %}
+
+{% endblock %}

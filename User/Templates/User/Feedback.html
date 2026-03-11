@@ -1,0 +1,935 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - Add Content</title>
+    
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="{% static 'Main/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/themify-icons.css' %}">
+    
+    <style>
+        /* Deep navy blue color scheme matching rgb(3, 2, 61) */
+        :root {
+            --primary: rgb(3, 2, 61);        /* Deep navy blue - main brand color */
+            --primary-light: rgb(30, 20, 100); /* Lighter navy for hover states */
+            --accent: #ff6a00;                  /* Orange accent for highlights */
+            --accent-light: #ff8c42;            /* Lighter orange for hover */
+            --text-light: #ecf0f1;              /* Light text on dark backgrounds */
+            --text-dark: rgb(3, 2, 61);         /* Dark text on light backgrounds */
+            --background: #f0f2f5;               /* Light background */
+            --white: #ffffff;                     /* Pure white */
+            --shadow: rgba(3, 2, 61, 0.15);      /* Shadow with navy tint */
+            --border: #d0d5e0;                    /* Border color */
+            --success: #27ae60;                    /* Success green */
+            --error: #e74c3c;                      /* Error red */
+            --warning: #ff6a00;                     /* Warning orange */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .content-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .content-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .content-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--white);
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(255,106,0,0.3);
+        }
+
+        .content-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .content-body {
+            padding: 40px;
+        }
+
+        .content-form {
+            width: 100%;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table tr {
+            margin-bottom: 25px;
+            display: block;
+            position: relative;
+        }
+
+        .form-table td {
+            padding: 8px 0;
+            border: none;
+            display: block;
+        }
+
+        .form-table td:first-child {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 16px;
+            margin-bottom: 8px;
+            padding-bottom: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-table td:last-child {
+            padding-top: 0;
+        }
+
+        .form-table tr::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.2;
+        }
+
+        .form-table tr:last-child::after {
+            display: none;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .content-textarea {
+            width: 100%;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-dark);
+            resize: vertical;
+            min-height: 200px;
+            max-height: 500px;
+            font-family: inherit;
+        }
+
+        .content-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.1);
+            background: var(--white);
+        }
+
+        .content-textarea:hover {
+            border-color: var(--accent);
+            background: rgba(255, 106, 0, 0.02);
+        }
+
+        .content-textarea::placeholder {
+            color: #aaa;
+            font-style: italic;
+            font-size: 15px;
+        }
+
+        .char-counter {
+            text-align: right;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        .char-count {
+            background: rgba(255, 106, 0, 0.1);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            border: 1px solid rgba(255, 106, 0, 0.2);
+        }
+
+        .char-limit {
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stats-container {
+            background: rgba(3, 2, 61, 0.02);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            border: 1px solid var(--border);
+        }
+
+        .stat-item {
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 30px;
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.2;
+            text-shadow: 0 2px 5px rgba(255, 106, 0, 0.2);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border: none;
+            padding: 18px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(3, 2, 61, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 106, 0, 0.4);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-submit:disabled:hover::before {
+            left: -100%;
+        }
+
+        .btn-submit i {
+            font-size: 20px;
+        }
+
+        /* Loading state for button */
+        .btn-submit.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Form icons */
+        .form-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: var(--accent);
+        }
+
+        .required-field::after {
+            content: '*';
+            color: var(--accent);
+            margin-left: 4px;
+            font-size: 18px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 14px;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 8px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border-left: 3px solid var(--accent);
+        }
+
+        .tooltip:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--primary);
+            margin-bottom: -2px;
+        }
+
+        /* Animation for focus */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 106, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 106, 0, 0);
+            }
+        }
+
+        .content-textarea:focus {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Custom scrollbar for textarea */
+        .content-textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-textarea::-webkit-scrollbar-track {
+            background: var(--background);
+            border-radius: 10px;
+        }
+
+        .content-textarea::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 10px;
+        }
+
+        .content-textarea::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Word highlight */
+        .word-highlight {
+            background: rgba(255, 106, 0, 0.1);
+            color: var(--accent);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Toast notification */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 10000;
+        }
+
+        .toast {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 15px 40px rgba(3, 2, 61, 0.3);
+            animation: slideInRight 0.5s ease-out;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-left: 4px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .content-header {
+                padding: 30px 20px;
+            }
+
+            .content-header h1 {
+                font-size: 28px;
+            }
+
+            .content-body {
+                padding: 25px;
+            }
+
+            .stats-container {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .stat-item {
+                flex: 1 1 calc(50% - 10px);
+            }
+
+            .stat-item:not(:last-child)::after {
+                display: none;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .btn-submit {
+                font-size: 16px;
+                padding: 16px 30px;
+            }
+
+            .char-counter {
+                flex-direction: column;
+                gap: 8px;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-item {
+                flex: 1 1 100%;
+            }
+        }
+
+        /* Focus visible for accessibility */
+        .btn-submit:focus-visible,
+        .content-textarea:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Ripple effect */
+        .btn-submit {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(6);
+                opacity: 0;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .content-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn-submit,
+            .tooltip {
+                display: none;
+            }
+        }
+
+        /* Auto-fill styling */
+        .content-textarea:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 1000px var(--white) inset;
+            -webkit-text-fill-color: var(--text-dark);
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="content-container">
+        <div class="content-header">
+            <h1>
+                <span class="form-icon ti-pencil-alt"></span>
+                Add Content
+            </h1>
+            <p>Share your thoughts, feedback, or message</p>
+        </div>
+
+        <div class="content-body">
+            <form action="" method="post" enctype="multipart/form-data" class="content-form" id="contentForm">
+                {% csrf_token %}
+                
+                <table class="form-table">
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-comment"></span>
+                            Your Content <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Write your content here (max 1000 characters)">?</span>
+                        </td>
+                        <td>
+                            <div class="input-wrapper">
+                                <textarea name="txt_content" id="contentArea" class="content-textarea" 
+                                          placeholder="Type your content here... Write anything you'd like to share."
+                                          maxlength="1000" required></textarea>
+                            </div>
+                            
+                            <div class="char-counter">
+                                <span class="char-limit">
+                                    <i class="ti-stats-up" style="color: var(--accent);"></i>
+                                    <span id="wordCount">0</span> words | 
+                                    <span id="sentenceCount">0</span> sentences
+                                </span>
+                                <span class="char-count" id="charCount">0/1000</span>
+                            </div>
+
+                            <!-- Statistics -->
+                            <div class="stats-container">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="statCharacters">0</div>
+                                    <div class="stat-label">Characters</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="statWords">0</div>
+                                    <div class="stat-label">Words</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="statSentences">0</div>
+                                    <div class="stat-label">Sentences</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="statLines">0</div>
+                                    <div class="stat-label">Lines</div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td colspan="2">
+                            <button type="submit" class="btn-submit" id="submitBtn">
+                                <i class="ti-upload"></i>
+                                Submit Content
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Live text statistics
+        const contentArea = document.getElementById('contentArea');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const sentenceCount = document.getElementById('sentenceCount');
+        const statCharacters = document.getElementById('statCharacters');
+        const statWords = document.getElementById('statWords');
+        const statSentences = document.getElementById('statSentences');
+        const statLines = document.getElementById('statLines');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function updateStats() {
+            const text = contentArea.value;
+            
+            // Character count
+            const chars = text.length;
+            charCount.textContent = `${chars}/1000`;
+            statCharacters.textContent = chars;
+            
+            // Word count
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            wordCount.textContent = words;
+            statWords.textContent = words;
+            
+            // Sentence count (rough estimate)
+            const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
+            sentenceCount.textContent = sentences;
+            statSentences.textContent = sentences;
+            
+            // Line count
+            const lines = text.split('\n').length;
+            statLines.textContent = lines;
+            
+            // Visual feedback when approaching limit
+            if (chars > 900) {
+                charCount.style.color = 'var(--error)';
+                charCount.style.fontWeight = 'bold';
+            } else {
+                charCount.style.color = 'var(--accent)';
+                charCount.style.fontWeight = 'normal';
+            }
+            
+            // Enable/disable submit button based on content
+            if (chars === 0) {
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Add event listeners
+        contentArea.addEventListener('input', updateStats);
+        
+        // Auto-resize textarea
+        function autoResize() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        }
+        
+        contentArea.addEventListener('input', autoResize);
+        
+        // Initialize stats
+        updateStats();
+
+        // Form submit animation
+        document.getElementById('contentForm').addEventListener('submit', function(e) {
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            
+            // Add ripple effect
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            submitBtn.appendChild(ripple);
+            
+            const rect = submitBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // Add word highlight feature
+        contentArea.addEventListener('mouseup', function() {
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+            
+            if (selectedText.length > 0) {
+                // You can add word highlight functionality here
+                console.log('Selected:', selectedText);
+            }
+        });
+
+        // Prevent form resubmission on page refresh
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+
+        // Auto-focus textarea on page load
+        window.addEventListener('load', function() {
+            contentArea.focus();
+            autoResize.call(contentArea);
+        });
+
+        // Save draft to localStorage
+        function saveDraft() {
+            const content = contentArea.value;
+            if (content.length > 0) {
+                localStorage.setItem('contentDraft', content);
+            }
+        }
+
+        function loadDraft() {
+            const draft = localStorage.getItem('contentDraft');
+            if (draft) {
+                contentArea.value = draft;
+                updateStats();
+                autoResize.call(contentArea);
+            }
+        }
+
+        // Load draft on page load
+        loadDraft();
+
+        // Save draft every 30 seconds
+        setInterval(saveDraft, 30000);
+
+        // Clear draft on successful submit
+        submitBtn.addEventListener('click', function() {
+            localStorage.removeItem('contentDraft');
+        });
+
+        // Keyboard shortcuts
+        contentArea.addEventListener('keydown', function(e) {
+            // Ctrl+Enter to submit
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                if (!submitBtn.disabled) {
+                    document.getElementById('contentForm').submit();
+                }
+            }
+            
+            // Tab key for indentation
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                
+                this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+                
+                updateStats();
+                autoResize.call(this);
+            }
+        });
+
+        // Character limit warning
+        contentArea.addEventListener('keydown', function(e) {
+            if (this.value.length >= 1000 && e.key !== 'Backspace' && e.key !== 'Delete' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                
+                // Show warning toast
+                showToast('Maximum character limit reached (1000)', 'warning');
+            }
+        });
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const toastContainer = document.querySelector('.toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '✅';
+            if (type === 'warning') icon = '⚠️';
+            if (type === 'error') icon = '❌';
+            
+            toast.innerHTML = `${icon} ${message}`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.className = 'toast-container';
+            document.body.appendChild(container);
+            return container;
+        }
+
+        // Add animation styles for toast if not present
+        if (!document.querySelector('#toast-styles')) {
+            const style = document.createElement('style');
+            style.id = 'toast-styles';
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                @keyframes slideOutRight {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
+{% endblock content %}

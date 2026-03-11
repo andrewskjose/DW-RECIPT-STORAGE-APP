@@ -1,0 +1,36 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+<table border="1" align="center">
+           <tr>
+                <td>SLNO</td>
+                <td>Product</td>
+                <td>Bill</td>
+                <td>Details</td>
+                <td>Warranty Purchase Date</td>
+                <td>Warranty To Date</td>
+                <td>Warranty Description</td>
+                <td>Warranty File</td>
+                <td>Seller info</td>
+                <td>Type</td>
+                <td>Action</td>
+            </tr>
+            {% for i in addwanranty %} 
+            <tr>
+                <td>{{forloop.counter}}</td>
+                <td>{{i.addwanranty_product}}</td>
+                <td><a href="{{i.addwanranty_productbill.url}}"><img src="{{i.addwanranty_productbill.url}}" width="100" height="100" alt=""></a></td>
+                <td>{{i.addwanranty_productdetails}}</td>
+                <td>{{i.addwanranty_purchasedate}}</td>
+                <td>{{i.addwanranty_todate}}</td>
+                <td>{{i.addwanranty_description}}</td>
+                <td><a href="{{i.addwanranty_file.url}}"><img src="{{i.addwanranty_file.url}}" width="100" height="100" alt=""></a></td>
+                <td>{{i.addwanranty_sellerinfo}}</td>
+                <td>{{i.typeid.type_name}}</td>
+                <td><a href="">Delete</a>
+                    <a href="">Edit</a></td>
+
+            </tr>
+            {% endfor %}
+            </table>
+    {% endblock content %}

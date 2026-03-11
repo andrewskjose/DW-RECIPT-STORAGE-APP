@@ -1,0 +1,952 @@
+{% extends 'User/Head.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - Add Warranty</title>
+    
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="{% static 'Main/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/owl.carousel.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/magnific-popup.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/themify-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/nice-select.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/flaticon.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/animate.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/slicknav.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/style.css' %}">
+    
+    <style>
+        /* Deep navy blue color scheme matching rgb(3, 2, 61) */
+        :root {
+            --primary: rgb(3, 2, 61);        /* Deep navy blue - main brand color */
+            --primary-light: rgb(30, 20, 100); /* Lighter navy for hover states */
+            --accent: #ff6a00;                  /* Orange accent for highlights */
+            --accent-light: #ff8c42;            /* Lighter orange for hover */
+            --text-light: #ecf0f1;              /* Light text on dark backgrounds */
+            --text-dark: rgb(3, 2, 61);         /* Dark text on light backgrounds */
+            --background: #f0f2f5;               /* Light background */
+            --white: #ffffff;                     /* Pure white */
+            --shadow: rgba(3, 2, 61, 0.15);      /* Shadow with navy tint */
+            --border: #d0d5e0;                    /* Border color */
+            --success: #27ae60;                    /* Success green */
+            --error: #e74c3c;                      /* Error red */
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 45px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .form-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .form-header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--white);
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(255,106,0,0.3);
+        }
+
+        .form-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .form-content {
+            padding: 50px 40px;
+        }
+
+        .warranty-form {
+            width: 100%;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table tr {
+            margin-bottom: 25px;
+            display: block;
+            position: relative;
+        }
+
+        .form-table td {
+            padding: 10px 0;
+            border: none;
+            display: block;
+        }
+
+        .form-table td:first-child {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 16px;
+            margin-bottom: 8px;
+            padding-bottom: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-table td:last-child {
+            padding-top: 0;
+        }
+
+        .form-table tr::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0.2;
+        }
+
+        .form-table tr:last-child::after {
+            display: none;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-input, .form-select {
+            height: 55px;
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.1);
+        }
+
+        .form-input:hover, .form-select:hover, .form-textarea:hover {
+            border-color: var(--accent);
+            background: rgba(255, 106, 0, 0.02);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 15px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            height: 55px;
+        }
+
+        .file-input::-webkit-file-upload-button {
+            visibility: hidden;
+            display: none;
+        }
+
+        .file-input::before {
+            content: 'Choose File';
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 10px 25px;
+            border-radius: 6px;
+            margin-right: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .file-input:hover::before {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(3, 2, 61, 0.3);
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            border: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,106,0,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(3, 2, 61, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .view-link {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .view-warranty {
+            display: inline-block;
+            padding: 12px 35px;
+            background: transparent;
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 14px;
+            border: 2px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .view-warranty::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .view-warranty:hover {
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 106, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .view-warranty:hover::before {
+            left: 0;
+        }
+
+        .form-icon {
+            display: inline-block;
+            margin-right: 10px;
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .required-field::after {
+            content: '*';
+            color: var(--accent);
+            margin-left: 4px;
+            font-weight: 700;
+        }
+
+        /* Tooltip styling */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 12px;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+            text-align: center;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            background: rgba(255, 106, 0, 0.1);
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 8px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border-left: 3px solid var(--accent);
+        }
+
+        .tooltip:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: var(--primary);
+            margin-bottom: -2px;
+        }
+
+        /* Date input styling */
+        input[type="date"] {
+            color: var(--text-dark);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 5px;
+            filter: invert(0.5) sepia(1) saturate(5) hue-rotate(0deg);
+        }
+
+        /* Form validation styles */
+        .form-input:invalid,
+        .form-select:invalid,
+        .form-textarea:invalid {
+            border-color: var(--accent);
+        }
+
+        .form-input:invalid:focus,
+        .form-select:invalid:focus,
+        .form-textarea:invalid:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1);
+        }
+
+        /* Focus effects */
+        .form-table tr:focus-within td:first-child {
+            color: var(--accent);
+        }
+
+        /* Loading state */
+        .btn-submit.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--white);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Success message */
+        .success-toast {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(3, 2, 61, 0.3);
+            z-index: 9999;
+            animation: slideInRight 0.5s ease-out;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-left: 4px solid var(--accent);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* File name display */
+        .file-name {
+            display: inline-block;
+            margin-left: 10px;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 500;
+            background: rgba(255, 106, 0, 0.1);
+            padding: 3px 10px;
+            border-radius: 15px;
+        }
+
+        /* Form divider */
+        .form-divider {
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .form-divider::before {
+            left: 0;
+        }
+
+        .form-divider::after {
+            right: 0;
+        }
+
+        .form-divider span {
+            background: var(--white);
+            padding: 0 15px;
+            color: var(--primary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Placeholder styling */
+        .form-input::placeholder,
+        .form-textarea::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        /* Selected option styling */
+        .form-select option {
+            padding: 10px;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+
+        .form-select option:hover {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        /* Focus visible for accessibility */
+        .btn-submit:focus-visible,
+        .view-warranty:focus-visible,
+        .form-input:focus-visible,
+        .form-select:focus-visible,
+        .form-textarea:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .form-content {
+                padding: 30px 20px;
+            }
+
+            .form-header {
+                padding: 35px 20px;
+            }
+
+            .form-header h1 {
+                font-size: 28px;
+            }
+
+            .form-table td:first-child {
+                font-size: 14px;
+            }
+
+            .btn-submit {
+                padding: 14px 30px;
+                font-size: 14px;
+            }
+
+            .view-warranty {
+                padding: 10px 25px;
+                font-size: 13px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Print styles */
+        @media print {
+            .form-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn-submit,
+            .view-link,
+            .tooltip {
+                display: none;
+            }
+        }
+
+        /* Valid/Invalid states */
+        .form-input.valid,
+        .form-select.valid,
+        .form-textarea.valid {
+            border-color: var(--success);
+            background: rgba(39, 174, 96, 0.02);
+        }
+
+        .form-input.error,
+        .form-select.error,
+        .form-textarea.error {
+            border-color: var(--error);
+            background: rgba(231, 76, 60, 0.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Add New Warranty</h1>
+            <p>Register your product warranty details securely</p>
+        </div>
+
+        <div class="form-content">
+            <form action="" method="post" enctype="multipart/form-data" class="warranty-form">
+                {% csrf_token %}
+                
+                <table class="form-table">
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-package"></span>
+                            Product Name <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter the product name">?</span>
+                        </td>
+                        <td>
+                            <input type="text" name="txt_productname" class="form-input" 
+                                   placeholder="Enter product name" required>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-file"></span>
+                            Product Details <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter product description and specifications">?</span>
+                        </td>
+                        <td>
+                            <textarea name="txt_productdetails" class="form-textarea" 
+                                      placeholder="Enter product details" required></textarea>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-receipt"></span>
+                            Product Bill <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Upload product bill/receipt (image/PDF)">?</span>
+                        </td>
+                        <td>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="txt_pbill" class="file-input" 
+                                       accept="image/*,.pdf" required>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-calendar"></span>
+                            Warranty Purchase Date <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Select the date of purchase">?</span>
+                        </td>
+                        <td>
+                            <input type="date" name="txt_productdate" class="form-input" 
+                                   max="{{ current_date|date:'Y-m-d' }}" required>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-calendar"></span>
+                            Warranty To Date <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Select warranty expiry date">?</span>
+                        </td>
+                        <td>
+                            <input type="date" name="txt_todate" class="form-input" required>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-file"></span>
+                            Warranty Description <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter warranty terms and conditions">?</span>
+                        </td>
+                        <td>
+                            <textarea name="txt_description" class="form-textarea" 
+                                      placeholder="Enter warranty description" required></textarea>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-files"></span>
+                            Warranty File <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Upload warranty document (image/PDF)">?</span>
+                        </td>
+                        <td>
+                            <div class="file-input-wrapper">
+                                <input type="file" name="txt_file" class="file-input" 
+                                       accept="image/*,.pdf" required>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-user"></span>
+                            Seller Info <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Enter seller details and contact information">?</span>
+                        </td>
+                        <td>
+                            <textarea name="txt_sellerinfo" class="form-textarea" 
+                                      placeholder="Enter seller information" rows="2" required></textarea>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <span class="form-icon ti-tag"></span>
+                            Type <span class="required-field"></span>
+                            <span class="tooltip" data-tooltip="Select warranty type">?</span>
+                        </td>
+                        <td>
+                            <select name="txt_type" class="form-select" required>
+                                <option value="" disabled selected>Select Type</option>
+                                {% for i in typedata %}
+                                <option value="{{i.id}}">{{i.type_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td colspan="2">
+                            <button type="submit" class="btn-submit" onclick="this.classList.add('loading')">
+                                <i class="ti-plus"></i> Add Warranty
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+
+            <div class="view-link">
+                <a href="{% url 'User:Viewwarranty' %}" class="view-warranty">
+                    <i class="ti-eye"></i> View My Warranties
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if msg %}
+    <script>
+        (function() {
+            const existingToasts = document.querySelectorAll('.success-toast');
+            existingToasts.forEach(toast => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = 'success-toast';
+            toast.innerHTML = '<i class="ti-check"></i> {{msg}}';
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.style.animation = 'slideOutRight 0.5s ease-out';
+                setTimeout(function() {
+                    if (toast.parentNode) {
+                        document.body.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+
+            setTimeout(function() {
+                window.location = "{% url 'User:Addwarranty' %}";
+            }, 3500);
+        })();
+    </script>
+    {% endif %}
+
+    <script>
+        // File input enhancement - show selected filename
+        document.querySelectorAll('.file-input').forEach(input => {
+            input.addEventListener('change', function() {
+                const fileName = this.files[0]?.name;
+                if (fileName) {
+                    let fileNameDisplay = this.parentNode.querySelector('.file-name');
+                    if (!fileNameDisplay) {
+                        fileNameDisplay = document.createElement('span');
+                        fileNameDisplay.className = 'file-name';
+                        this.parentNode.appendChild(fileNameDisplay);
+                    }
+                    fileNameDisplay.textContent = 'Selected: ' + fileName;
+                    this.style.borderColor = '#27ae60';
+                    this.classList.add('valid');
+                    this.classList.remove('error');
+                } else {
+                    this.style.borderColor = '#d0d5e0';
+                    this.classList.remove('valid');
+                }
+            });
+        });
+
+        // Form validation
+        document.querySelector('.warranty-form').addEventListener('submit', function(e) {
+            const purchaseDate = new Date(document.querySelector('input[name="txt_productdate"]').value);
+            const toDate = new Date(document.querySelector('input[name="txt_todate"]').value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (toDate < purchaseDate) {
+                e.preventDefault();
+                alert('Warning: Warranty To Date must be after Purchase Date');
+                document.querySelector('input[name="txt_todate"]').classList.add('error');
+            }
+            
+            if (purchaseDate > today) {
+                e.preventDefault();
+                alert('Warning: Purchase date cannot be in the future');
+                document.querySelector('input[name="txt_productdate"]').classList.add('error');
+            }
+        });
+
+        // Remove loading class from submit button on page load
+        document.querySelector('.btn-submit')?.classList.remove('loading');
+
+        // Date validation enhancement
+        const today = new Date().toISOString().split('T')[0];
+        document.querySelector('input[name="txt_productdate"]').setAttribute('max', today);
+
+        // Add validation classes on input change
+        document.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value) {
+                    this.classList.add('valid');
+                    this.classList.remove('error');
+                } else {
+                    this.classList.remove('valid');
+                }
+            });
+        });
+
+        // Add ripple effect to buttons
+        document.querySelectorAll('.btn-submit, .view-warranty').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                
+                const x = e.clientX - e.target.offsetLeft;
+                const y = e.clientY - e.target.offsetTop;
+                
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Add ripple effect styles
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .btn-submit, .view-warranty {
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.5);
+                transform: scale(0);
+                animation: ripple-animation 0.6s ease-out;
+                pointer-events: none;
+            }
+            
+            @keyframes ripple-animation {
+                to {
+                    transform: scale(6);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Smooth scroll to top on view link click
+        document.querySelector('.view-warranty').addEventListener('click', function(e) {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
+{% endblock content %}

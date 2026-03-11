@@ -1,0 +1,681 @@
+{% extends 'Seller/Head.html' %}
+{% load static %}
+{% block content %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WarrantyVault - Seller Profile</title>
+    
+    <!-- CSS here to match header -->
+    <link rel="stylesheet" href="{% static 'Main/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Main/css/themify-icons.css' %}">
+    
+    <style>
+        /* Deep navy blue color scheme */
+        :root {
+            --primary: rgb(3, 2, 61);
+            --primary-light: rgb(30, 20, 100);
+            --accent: #ff6a00;
+            --accent-light: #ff8c42;
+            --text-light: #ffffff;
+            --text-dark: #333333;
+            --background: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(3, 2, 61, 0.15);
+            --border: #e0e0e0;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(3, 2, 61, 0.02) 0%, rgba(3, 2, 61, 0.05) 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements with navy/orange theme */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(255,106,0,0.03) 0%, rgba(3,2,61,0.03) 100%);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(3,2,61,0.03) 0%, rgba(255,106,0,0.03) 100%);
+            border-radius: 50%;
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(5deg);
+            }
+        }
+
+        .profile-container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .profile-card {
+            background: var(--white);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        .profile-header {
+            background: var(--primary);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: var(--white);
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,106,0,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .profile-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .profile-header p {
+            opacity: 0.9;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .profile-body {
+            padding: 40px;
+        }
+
+        .profile-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .profile-table tr {
+            border-bottom: 1px solid rgba(3, 2, 61, 0.1);
+            transition: all 0.3s ease;
+            display: block;
+            padding: 10px 0;
+        }
+
+        .profile-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .profile-table tr:hover {
+            background: linear-gradient(90deg, rgba(255,106,0,0.02) 0%, transparent 100%);
+            padding-left: 15px;
+        }
+
+        .profile-table td {
+            padding: 5px 0;
+            border: none;
+            display: inline-block;
+        }
+
+        .profile-table td:first-child {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 15px;
+            width: 120px;
+            position: relative;
+        }
+
+        .profile-table td:first-child::after {
+            content: ':';
+            position: absolute;
+            right: 5px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .profile-table td:last-child {
+            color: var(--text-dark);
+            font-size: 15px;
+            padding-left: 20px;
+            font-weight: 500;
+            animation: fadeInValue 0.5s ease-out;
+        }
+
+        @keyframes fadeInValue {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Image section styling */
+        .image-section {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .image-card {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(3, 2, 61, 0.02);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(3, 2, 61, 0.1);
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .image-label {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .image-label i {
+            margin-right: 5px;
+        }
+
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 3px solid var(--white);
+            box-shadow: 0 5px 15px rgba(3, 2, 61, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(255,106,0,0.2);
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(3, 2, 61, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 4px 10px rgba(3, 2, 61, 0.2);
+        }
+
+        .btn-edit:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,106,0,0.3);
+        }
+
+        .btn-password {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--accent);
+            box-shadow: 0 4px 10px rgba(3, 2, 61, 0.05);
+        }
+
+        .btn-password:hover {
+            background: var(--accent);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,106,0,0.3);
+            border-color: var(--accent);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-icon {
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover .btn-icon {
+            transform: scale(1.1);
+        }
+
+        /* Badge for seller status */
+        .seller-badge {
+            display: inline-block;
+            background: var(--success);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Info tooltip */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            color: var(--accent);
+            cursor: help;
+            font-size: 14px;
+        }
+
+        .info-tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: var(--white);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(3px);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(3, 2, 61, 0.1);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Copy to clipboard feature */
+        .copyable {
+            cursor: pointer;
+            position: relative;
+            padding-right: 25px;
+        }
+
+        .copyable::after {
+            content: '📋';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .copyable:hover::after {
+            opacity: 0.6;
+        }
+
+        .copyable:hover {
+            color: var(--accent);
+        }
+
+        /* Toast message */
+        .toast-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            animation: slideInRight 0.3s ease-out;
+            z-index: 10000;
+            border-left: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-message.error {
+            background: var(--error);
+            border-left-color: var(--white);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--background);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .profile-header {
+                padding: 30px 20px;
+            }
+
+            .profile-header h1 {
+                font-size: 24px;
+            }
+
+            .profile-body {
+                padding: 20px;
+            }
+
+            .profile-table td:first-child {
+                width: 100px;
+                font-size: 14px;
+            }
+
+            .profile-table td:last-child {
+                font-size: 14px;
+                padding-left: 15px;
+            }
+
+            .image-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .image-card {
+                min-width: auto;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .profile-image {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        /* Focus visible */
+        .btn:focus-visible,
+        .profile-image:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* Print styles */
+        @media print {
+            .profile-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            .btn,
+            .copyable::after,
+            .loading-overlay {
+                display: none;
+            }
+        }
+
+        /* Ripple effect for images */
+        .profile-image {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(6);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <h1>
+                    Seller Profile
+                    <span class="seller-badge">Verified</span>
+                </h1>
+                <p>Manage your business information</p>
+            </div>
+
+            <div class="profile-body">
+                <form action="" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <table class="profile-table">
+                        <tr>
+                            <td><i class="ti-user" style="color: var(--accent); margin-right: 8px;"></i> Name</td>
+                            <td class="copyable" onclick="copyToClipboard('{{seller.seller_name}}')">{{seller.seller_name}}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="ti-email" style="color: var(--accent); margin-right: 8px;"></i> Email</td>
+                            <td class="copyable" onclick="copyToClipboard('{{seller.seller_email}}')">{{seller.seller_email}}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="ti-mobile" style="color: var(--accent); margin-right: 8px;"></i> Contact</td>
+                            <td class="copyable" onclick="copyToClipboard('{{seller.seller_contact}}')">{{seller.seller_contact}}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="ti-location-pin" style="color: var(--accent); margin-right: 8px;"></i> Address</td>
+                            <td class="copyable" onclick="copyToClipboard('{{seller.seller_address}}')">{{seller.seller_address}}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="ti-map-alt" style="color: var(--accent); margin-right: 8px;"></i> District</td>
+                            <td>{{seller.place_id.district.district_name}}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="ti-location-pin" style="color: var(--accent); margin-right: 8px;"></i> Place</td>
+                            <td>{{seller.place_id.place_name}}</td>
+                        </tr>
+                    </table>
+
+
+                    <div class="action-buttons">
+                        <a href="{% url 'Seller:EditProfile' %}" class="btn btn-edit">
+                            <i class="ti-pencil btn-icon"></i>
+                            Edit Profile
+                        </a>
+                        <a href="{% url 'Seller:ChangePassword' %}" class="btn btn-password">
+                            <i class="ti-lock btn-icon"></i>
+                            Change Password
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+</body>
+</html>
+{% endblock content %}
